@@ -9,8 +9,8 @@ figureCaption: Daily scores rise with practice. A practice-aware band follows th
 kicker: Repeated testing · Hierarchical models
 summary: >-
   A test repeated on a watch is also a learning task. Praxis gives each prompt a calibrated
-  expected-score band. On people left out of the fit its 95% bands held 93–97% coverage, while
-  a fixed day-one range fell to 43%.
+  expected-score band. On people left out of the fit its 95% bands held 96% of prompts, while a
+  range fixed on day 1 fell to 46% by day 14.
 question: A test repeated on a watch is also a learning task. How do you tell a real change from practice?
 role: Lead
 status: Manuscript in preparation
@@ -19,7 +19,7 @@ self: L. Takahashi
 minute:
   - "In a CAT pilot (113 adults 50 and older), 1-back scores rose **23%** in two weeks."
   - "Praxis, a hierarchical practice-curve model, gives each 1-back prompt a calibrated expected-score band."
-  - "On people left out of the fit, its 95% bands held **93–97%** coverage, while a fixed day-one range fell from 93.9% to **42.7%**."
+  - "On people left out of the fit, its 95% bands held **96.3%** and **96.0%** of 3,716 and 7,809 prompts, while a range fixed on day 1 fell from 93.9% (day 2) to **46.4%** (day 14)."
 blocks:
   - type: text
     heading: The problem
@@ -33,9 +33,10 @@ blocks:
       Leave-one-person-out tests in two WSU studies: 180 adults 50 and older over two weeks, and 39 adults in up to five week-long bursts over about 16 months.
   - type: stats
     items:
-      - { value: 93–97%, label: Praxis 95% band coverage }
-      - { value: 42.7%, label: fixed day-one range coverage (from 93.9%) }
-      - { value: "+4.28", label: predicted first-to-last-burst rise (observed +4.55) }
+      - { value: 96.3%, label: "of 3,716 held-out prompts inside Praxis’s 95% band" }
+      - { value: 96.0%, label: "of 7,809 held-out prompts inside Praxis’s 95% band" }
+      - { value: 46.4%, label: "coverage of a range fixed on day 1, by day 14 (93.9% on day 2)", muted: true }
+      - { value: "4.28", label: "points of the 16-month study’s 4.55-point rise, predicted from the two-week study" }
   - type: text
     heading: Status
     body: |-

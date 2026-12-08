@@ -76,7 +76,7 @@ test('footer carries legal-name line and updated date', async () => {
   const { page, context } = await openPage(browser, srv.url + '/');
   const t = await page.textContent('footer');
   assert.match(t, /Also published as L\. Takahashi Dos Reis\./);
-  assert.match(t, /Updated November 2026/);
+  assert.match(t, /Updated December 2026/);
   await context.close();
 });
 

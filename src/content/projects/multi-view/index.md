@@ -1,7 +1,7 @@
 ---
 title: Multi-view interaction detection
 shortName: Multi-view
-order: 5
+order: 6
 feature: false
 page: true
 figure: multiview

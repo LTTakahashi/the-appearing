@@ -23,7 +23,7 @@ async function runAxe(page) {
   return page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }));
 }
 
-const PAGES = ['/', '/research/arts/', '/research/smart-homes/', '/research/practice-as-signal/', '/research/multi-view/'];
+const PAGES = ['/', '/research/arts/', '/research/smart-homes/', '/research/practice-as-signal/', '/research/baseline-expiry/', '/research/multi-view/'];
 
 for (const pagePath of PAGES) {
   for (const width of [1440, 390]) {
@@ -118,7 +118,7 @@ test('every internal link and asset resolves', async () => {
 
 test('screenshots for review', async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
-  for (const [pagePath, name] of [['/', 'home'], ['/research/arts/', 'arts'], ['/research/practice-as-signal/', 'practice']]) for (const width of [1440, 390]) {
+  for (const [pagePath, name] of [['/', 'home'], ['/research/arts/', 'arts'], ['/research/practice-as-signal/', 'practice'], ['/research/baseline-expiry/', 'baseline']]) for (const width of [1440, 390]) {
     for (const colorScheme of ['light', 'dark']) {
       const { page, context } = await openPage(browser, srv.url + pagePath, { width, colorScheme, reducedMotion: 'reduce' });
       await page.evaluate(() => document.fonts.ready);

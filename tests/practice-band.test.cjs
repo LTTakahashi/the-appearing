@@ -58,8 +58,9 @@ test('labels are honest about simulated data', async () => {
   assert.equal(await text(page, '.pb-kicker'), 'Interactive figure · simulated data');
   const caption = await text(page, '.pb-caption');
   assert.match(caption, /^Simulated scores for illustration only, not study data\./);
-  assert.match(caption, /42\.7%/);
-  assert.match(caption, /93–97%/);
+  assert.match(caption, /46\.4%/);
+  assert.match(caption, /96\.3% and 96\.0%/);
+  assert.doesNotMatch(caption, /42\.7%|93–97%/, 'numbers from the November CV, not the earlier draft');
   await context.close();
 });
 

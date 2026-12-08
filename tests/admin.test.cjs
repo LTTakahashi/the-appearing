@@ -61,10 +61,12 @@ test('block types match the schema union', () => {
   assert.deepEqual(blocks.types.map((t) => t.name), ['text', 'steps', 'timeline', 'stats', 'figure', 'interactive']);
   const interactive = blocks.types.find((t) => t.name === 'interactive').fields.find((f) => f.name === 'name');
   assert.equal(interactive.widget, 'select');
-  assert.deepEqual(interactive.options, ['practice-band']);
+  assert.deepEqual(interactive.options, ['practice-band', 'baseline-shelf-life']);
   const figure = collection('projects').fields.find((f) => f.name === 'figure');
   assert.equal(figure.widget, 'select');
-  assert.deepEqual(figure.options, ['arts', 'praxis', 'homes', 'multiview']);
+  assert.deepEqual(figure.options, ['arts', 'praxis', 'homes', 'multiview', 'baseline']);
+  const pubType = collection('publications').fields.find((f) => f.name === 'type');
+  assert.deepEqual(pubType.options, ['journal', 'abstract', 'preregistration', 'software']);
 });
 
 test('uploads are converted to WebP and stored beside the entry', () => {

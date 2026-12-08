@@ -77,7 +77,7 @@ collections:
       - { name: draft, label: Draft (hidden from the site), widget: boolean, default: false, required: false }
       - { name: shortName, label: Short name (breadcrumb; needed for pages), widget: string, required: false }
       - { name: kicker, label: Topic label (needed for cards and pages), widget: string, required: false }
-      - { name: figure, label: Illustration (needed for cards and pages), widget: select, options: [arts, praxis, homes, multiview], required: false }
+      - { name: figure, label: Illustration (needed for cards and pages), widget: select, options: [arts, praxis, homes, multiview, baseline], required: false }
       - { name: figureCaption, label: Illustration caption on the page (needed for pages), widget: text, required: false }
       - { name: summary, label: Summary (card or row text), widget: text, required: true }
       - { name: question, label: Question line under the page title (needed for pages), widget: text, required: false }
@@ -166,7 +166,7 @@ collections:
             label: Interactive figure
             widget: object
             fields:
-              - { name: name, label: Figure, widget: select, options: [practice-band], required: true }
+              - { name: name, label: Figure, widget: select, options: [practice-band, baseline-shelf-life], required: true }
 
   - name: news
     label: News
@@ -200,7 +200,7 @@ collections:
       - { name: title, label: Title, widget: string, required: true }
       - { name: order, label: Order, widget: number, value_type: int, required: true }
       - { name: selected, label: Show on the homepage, widget: boolean, default: true, required: true }
-      - { name: type, label: Type, widget: select, options: [journal, abstract, software], required: true }
+      - { name: type, label: Type, widget: select, options: [journal, abstract, preregistration, software], required: true }
       - { name: status, label: 'Status (e.g. Under review, Poster)', widget: string, required: false }
       - name: authors
         label: Authors (papers and abstracts)

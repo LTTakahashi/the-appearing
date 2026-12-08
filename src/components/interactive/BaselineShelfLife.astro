@@ -1,0 +1,165 @@
+---
+import {
+  DEFAULT_AGE, MAX_AGE, PLOT, STOPS, THRESHOLD, VIEWBOX, X_TICKS, Y_TICKS,
+  ageLabel, ageNote, geometry, markers, slopeText, state, weeks, x, y,
+} from '../../lib/baseline-shelf-life';
+
+const g = geometry();
+const s = state(DEFAULT_AGE);
+const marks = markers(DEFAULT_AGE);
+const id = 'bs-age';
+const REPO = 'https://github.com/LTTakahashi/person-normal-study';
+const X_NOTES: Record<number, string> = { 13: 'term', 52: 'year', 156: '3 years' };
+// Draw faint tails first, then the phone lines, then the answers on top.
+const ordered = [...g.lines].sort((a, b) => (a.kind === 'answers' ? 1 : 0) - (b.kind === 'answers' ? 1 : 0));
+const expiredText = (e: number | null) => (e === null ? '' : `expired at ${weeks(e)}`);
+---
+<figure class="shelf-life" data-shelf-life>
+  <p class="bs-kicker kicker">Interactive figure · study results</p>
+  <h3 class="bs-title serif">How long does a personal baseline stay useful?</h3>
+  <p class="bs-intro">Each line is one kind of baseline: a student’s own average over four weeks, compared with a week further and further away. Above the dashed line, the student’s own past is a better reference than the group average. Below it, the group average is better. Move the slider to age the baseline.</p>
+
+  <div class="bs-chart-wrap">
+    <svg class="fig bs-chart" viewBox={VIEWBOX} role="img"
+      aria-label={`Line chart of how well a 4-week personal baseline carries over, for gaps of 1 to ${MAX_AGE} weeks on a log scale. The PHQ-4 answers stay above the 0.5 line for three years. The phone's place baselines fall below it within weeks: locations visited at 6 weeks, distance travelled at 11. A vertical guide marks the selected gap.`}>
+      <g class="bs-grid">
+        {Y_TICKS.map((v) => <line x1={PLOT.left} x2={PLOT.right} y1={y(v)} y2={y(v)}></line>)}
+      </g>
+      <g class="bs-axis">
+        {Y_TICKS.map((v) => <text x={PLOT.left - 10} y={y(v) + 5} text-anchor="end">{v === 0.5 ? '.5' : String(v)}</text>)}
+        {X_TICKS.map((t) => (
+          <text x={x(t)} y={PLOT.bottom + 26} text-anchor={t === 1 ? 'start' : t === MAX_AGE ? 'end' : 'middle'}>{t}</text>
+        ))}
+        <text x={PLOT.left} y="24">slope: how much of the baseline carries over</text>
+        <text x={PLOT.right} y={PLOT.bottom + 62} text-anchor="end">weeks apart (log scale)</text>
+      </g>
+      <g class="bs-axis bs-wide">
+        {X_TICKS.filter((t) => X_NOTES[t]).map((t) => (
+          <text class="bs-note" x={x(t)} y={PLOT.bottom + 42} text-anchor={t === MAX_AGE ? 'end' : 'middle'}>{X_NOTES[t]}</text>
+        ))}
+      </g>
+
+      <line class="is" x1={PLOT.left} x2={PLOT.right} y1={y(THRESHOLD)} y2={y(THRESHOLD)} stroke-width="1.3" stroke-dasharray="5 4"></line>
+      <g class="bs-wide">
+        <text class="bs-label" x={PLOT.left + 8} y={y(THRESHOLD) - 8}>Own past is better</text>
+        <text class="bs-label" x={PLOT.left + 8} y={y(THRESHOLD) + 22}>Group average is better</text>
+      </g>
+
+      <path class="a" d={g.band} opacity="0.14"></path>
+      {ordered.filter((l) => l.faint).map((l) => (
+        <path class="bs-tail is" d={l.faint} fill="none" stroke-width="1.4" stroke-dasharray="2 4" data-key={l.key}></path>
+      ))}
+      {ordered.map((l) => (
+        <path class:list={['bs-line', l.kind === 'answers' ? 'as' : 'is']} d={l.solid} fill="none"
+          stroke-width={l.kind === 'answers' ? 3 : 1.6} data-key={l.key}></path>
+      ))}
+      {g.lines.filter((l) => l.expiryDot).map((l) => (
+        <circle class="bs-expiry i" cx={l.expiryDot!.x} cy={l.expiryDot!.y} r="4" data-key={l.key}></circle>
+      ))}
+      <line class="bs-guide is" x1={x(s.age)} x2={x(s.age)} y1={PLOT.top} y2={PLOT.bottom} stroke-width="1" stroke-dasharray="2 3"></line>
+      {g.lines.filter((l) => l.expiry === null).map((l) => (
+        <g class="bs-end">
+          <polyline class="bs-leader" points={`${l.end.x + 3},${l.end.y} ${l.end.x + 9},${l.labelY - 5} ${l.end.x + 12},${l.labelY - 5}`}></polyline>
+          <text class:list={['bs-label', { 'bs-answers': l.kind === 'answers' }]} x={l.end.x + 15} y={l.labelY}>{l.short}</text>
+        </g>
+      ))}
+      <g class="bs-wide">
+        {g.lines.filter((l) => l.expiryLabel).map((l) => (
+          <g class="bs-expiry-label">
+            <line class="bs-leader" x1={l.expiryLabel!.x} x2={l.expiryLabel!.x} y1={y(THRESHOLD) + 6} y2={l.expiryLabel!.leaderTo}></line>
+            <text class="bs-label bs-halo" x={l.expiryLabel!.x} y={l.expiryLabel!.y} text-anchor="middle">{l.short}</text>
+          </g>
+        ))}
+      </g>
+
+      {marks.map((m) => (
+        <circle class:list={['bs-marker', m.usable ? 'is-usable' : 'is-expired', { 'is-answers': m.key === 'phq4' }]}
+          data-key={m.key} cx={m.cx} cy={m.cy} r="5"></circle>
+      ))}
+    </svg>
+  </div>
+
+  <div class="bs-controls">
+    <label for={id} class="bs-slider-label meta">Weeks between baseline and target: <span class="bs-nowrap"><span class="bs-age">{weeks(s.age)}</span><span class="bs-age-note">{ageNote(s.age) && ` · ${ageNote(s.age)}`}</span></span></label>
+    <input id={id} class="bs-slider" type="range" min="0" max={STOPS.length - 1} step="1"
+      value={STOPS.indexOf(DEFAULT_AGE)} aria-valuetext={ageLabel(DEFAULT_AGE)} />
+  </div>
+
+  <div class="bs-readout">
+    <p class="bs-summary serif" aria-live="polite">{s.summary}</p>
+    <div class="bs-lists">
+      <div>
+        <p class="bs-heading">Still a better reference than the group</p>
+        <ul class="bs-usable">
+          {s.usable.map((u) => <li><span class="bs-name">{u.label}</span> <span class="bs-value meta">slope {slopeText(u.slope)}</span></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="bs-heading">Expired: the group average is better</p>
+        <ul class="bs-expired">
+          {s.expired.map((e) => <li><span class="bs-name">{e.label}</span> <span class="bs-value meta">{expiredText(e.expiry)}</span></li>)}
+        </ul>
+        <p class:list={['bs-none', 'meta', { 'is-hidden': s.expired.length > 0 }]}>None yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="bs-caption meta">
+    Group-level results from the study’s exploratory analysis N4 (Amendment 2, registered after the main results were read): the slope of one week on a student’s 4-week baseline, across 165–178 students, with the calendar removed. The shaded band is the 95% interval for the PHQ-4. A baseline expires at the first gap where its slope stays below 0.5 for four weeks in a row; after that its line is dotted, and a later rise does not bring it back. Gaps longer than a year cross the March 2020 closure, so the long end of every line mixes time with the pandemic. Data and code: <a href={REPO}>person-normal-study</a>.
+  </figcaption>
+</figure>
+
+<script>
+  import '../../scripts/baseline-shelf-life.ts';
+</script>
+
+<style>
+  .shelf-life { margin: 0; }
+  .bs-kicker { margin-bottom: 10px; }
+  .bs-title { margin-bottom: 8px; font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; }
+  .bs-intro { margin-bottom: 20px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
+  .bs-chart-wrap { padding: 8px 8px 4px; background: var(--paper-2); }
+  .bs-chart { width: 100%; height: auto; }
+  .bs-grid line { stroke: var(--rule); stroke-width: 1; }
+  .bs-axis text { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+  .bs-label { fill: var(--ink-2); font-family: var(--font-sans); font-size: 12px; }
+  .bs-answers { fill: var(--accent); font-weight: 600; }
+  .bs-halo { paint-order: stroke; stroke: var(--paper-2); stroke-width: 4px; stroke-linejoin: round; }
+  .bs-leader { fill: none; stroke: var(--rule-strong); stroke-width: 1; }
+  .bs-tail { opacity: 0.35; }
+  .bs-expiry { stroke: var(--paper-2); stroke-width: 1.5; }
+  .bs-marker { stroke: var(--paper-2); stroke-width: 2; transition: cx 150ms ease, cy 150ms ease; }
+  .bs-marker.is-usable { fill: var(--ink); }
+  .bs-marker.is-usable.is-answers { fill: var(--accent); }
+  .bs-marker.is-expired { fill: var(--paper-2); stroke: var(--muted); stroke-width: 1.5; }
+  @media (prefers-reduced-motion: reduce) { .bs-marker { transition: none; } }
+  /* The chart scales down on phones; enlarge its text in SVG units and drop the extra notes. */
+  @media (max-width: 599px) {
+    .bs-axis text, .bs-label { font-size: 21px; }
+    .bs-wide { display: none; }
+  }
+
+  .bs-controls { display: none; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 14px; }
+  :global(.js) .bs-controls { display: flex; }
+  .bs-slider-label { font-size: 12.5px; }
+  .bs-nowrap { white-space: nowrap; }
+  .bs-age { color: var(--ink); font-weight: 600; }
+  .bs-slider { flex: 1 1 220px; min-width: 0; min-height: 44px; accent-color: var(--accent); }
+
+  .bs-readout { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--rule-strong); }
+  .bs-summary { margin-bottom: 14px; font-size: 21px; line-height: 1.3; }
+  .bs-lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 16px 28px;
+  }
+  .bs-heading { margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+  /* List rows are rebuilt by the script, so they need :global() to keep these styles. */
+  .bs-lists ul { margin: 0; padding: 0; list-style: none; }
+  .bs-lists :global(li) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 5px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+  .bs-expired :global(.bs-name) { color: var(--ink-2); }
+  .bs-lists :global(.bs-value) { font-size: 12px; }
+  .bs-none { font-size: 13px; }
+  .bs-none.is-hidden { display: none; }
+  .bs-caption { margin-top: 18px; font-size: 11.5px; line-height: 1.6; }
+</style>

@@ -1,7 +1,7 @@
 ---
 title: Room-aware tracking in smart homes
 shortName: Smart homes
-order: 3
+order: 4
 feature: true
 page: true
 figure: homes
