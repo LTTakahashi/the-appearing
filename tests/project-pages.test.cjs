@@ -13,6 +13,7 @@ const PAGES = {
   arts: 'Scoring spoken word recall on a smartwatch',
   'smart-homes': 'Room-aware tracking in smart homes',
   'practice-as-signal': 'Practice as signal',
+  'baseline-expiry': 'Does a personal baseline expire?',
   'multi-view': 'Multi-view interaction detection',
 };
 
@@ -58,7 +59,7 @@ test('one-minute box has exactly three items with bold numbers', async () => {
 });
 
 test('next project cycles by order', async () => {
-  const order = ['arts', 'practice-as-signal', 'smart-homes', 'multi-view'];
+  const order = ['arts', 'practice-as-signal', 'baseline-expiry', 'smart-homes', 'multi-view'];
   for (let i = 0; i < order.length; i++) {
     const { page, context } = await openPage(browser, `${srv.url}/research/${order[i]}/`);
     assert.equal(await page.getAttribute('a.next-project', 'href'), `/research/${order[(i + 1) % order.length]}/`);

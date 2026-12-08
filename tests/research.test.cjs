@@ -13,7 +13,7 @@ const cardLinks = (page, i) => page.$$eval('#research article.project-card', (ca
 
 test('every YAML project renders (no silent drops)', async () => {
   const y = readEntries('src/content/projects', { nested: true });
-  assert.equal(y.length, 6);
+  assert.equal(y.length, 7);
   const { page, context } = await openPage(browser, srv.url + '/');
   assert.equal(await page.$$eval('#research article.project-card', (e) => e.length), y.filter((p) => p.feature).length);
   assert.equal(await page.$$eval('#research .project-row', (e) => e.length), y.filter((p) => !p.feature).length);
@@ -23,8 +23,8 @@ test('every YAML project renders (no silent drops)', async () => {
 test('cards in spec order with figures', async () => {
   const { page, context } = await openPage(browser, srv.url + '/');
   const titles = await page.$$eval('#research article.project-card h3', (hs) => hs.map((h) => h.textContent.trim()));
-  assert.deepEqual(titles, ['Scoring spoken word recall on a smartwatch', 'Practice as signal', 'Room-aware tracking in smart homes']);
-  assert.equal(await page.$$eval('#research article.project-card .figure svg[role="img"][aria-label]', (s) => s.length), 3);
+  assert.deepEqual(titles, ['Scoring spoken word recall on a smartwatch', 'Practice as signal', 'Does a personal baseline expire?', 'Room-aware tracking in smart homes']);
+  assert.equal(await page.$$eval('#research article.project-card .figure svg[role="img"][aria-label]', (s) => s.length), 4);
   await context.close();
 });
 
@@ -35,7 +35,8 @@ test('cards are never nested in links and keep their real links', async () => {
   assert.equal(await page.$$eval('#research article.project-card', (as) => as.filter((a) => a.parentElement.closest('a')).length), 0);
   assert.deepEqual(await cardLinks(page, 0), [['Code', 'https://github.com/WSU-CASAS/ARTS']]);
   assert.deepEqual(await cardLinks(page, 1), []);
-  assert.deepEqual(await cardLinks(page, 2), [['DOI', 'https://doi.org/10.4017/gt.2026.25.2.1421.3']]);
+  assert.deepEqual(await cardLinks(page, 2), [['OSF', 'https://osf.io/r346m'], ['Code', 'https://github.com/LTTakahashi/person-normal-study']]);
+  assert.deepEqual(await cardLinks(page, 3), [['DOI', 'https://doi.org/10.4017/gt.2026.25.2.1421.3']]);
   const rels = await page.$$eval('#research a[href^="https://"]', (as) => as.map((a) => a.getAttribute('rel')));
   assert.ok(rels.length > 0 && rels.every((r) => r && r.includes('noopener')));
   await context.close();
@@ -64,11 +65,15 @@ test('kicker, summary and meta text', async () => {
   await context.close();
 });
 
-test('grid collapses from 3 columns to 1', async () => {
-  for (const [width, distinct] of [[1440, 1], [390, 3]]) {
+test('four featured cards: 2 × 2 on desktop and tablet, one column on phones', async () => {
+  for (const [width, rows, cols] of [[1440, 2, 2], [900, 2, 2], [390, 4, 1]]) {
     const { page, context } = await openPage(browser, srv.url + '/', { width });
-    const tops = await page.$$eval('#research article.project-card', (cs) => cs.map((c) => Math.round(c.getBoundingClientRect().top)));
-    assert.equal(new Set(tops).size, distinct, `width ${width}: tops ${tops}`);
+    const boxes = await page.$$eval('#research article.project-card', (cs) => cs.map((c) => {
+      const r = c.getBoundingClientRect();
+      return [Math.round(r.top), Math.round(r.left)];
+    }));
+    assert.equal(new Set(boxes.map((b) => b[0])).size, rows, `width ${width}: tops ${boxes}`);
+    assert.equal(new Set(boxes.map((b) => b[1])).size, cols, `width ${width}: lefts ${boxes}`);
     await context.close();
   }
 });

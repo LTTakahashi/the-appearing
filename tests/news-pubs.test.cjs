@@ -26,20 +26,24 @@ test('all news render, newest first, formatted', async () => {
   const { page, context } = await openPage(browser, srv.url + '/');
   const dates = await page.$$eval('.news time', (ts) => ts.map((t) => t.textContent.trim()));
   assert.equal(dates.length, y.length);
-  assert.deepEqual(dates, ['Sep 2026', 'Aug 2026', 'Mar 2026', 'Aug 2025', 'May 2025']);
+  assert.deepEqual(dates, ['Nov 2026', 'Sep 2026', 'Aug 2026', 'Mar 2026', 'Aug 2025', 'May 2025']);
   const iso = await page.$$eval('.news time', (ts) => ts.map((t) => t.getAttribute('datetime')));
-  assert.deepEqual(iso, ['2026-09', '2026-08', '2026-03', '2025-08', '2025-05']);
+  assert.deepEqual(iso, ['2026-11', '2026-09', '2026-08', '2026-03', '2025-08', '2025-05']);
   await context.close();
 });
 
 test('news inline markdown becomes links and emphasis', async () => {
   const { page, context } = await openPage(browser, srv.url + '/');
-  const first = await page.$eval('.news li', (li) => ({
+  const [first, second] = await page.$$eval('.news > li', (lis) => lis.slice(0, 2).map((li) => ({
     em: [...li.querySelectorAll('em')].map((e) => e.textContent),
     links: [...li.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('rel')]),
-  }));
-  assert.deepEqual(first.em, ['JINS']);
-  assert.deepEqual(first.links, [['ARTS', 'https://github.com/WSU-CASAS/ARTS', 'noopener']]);
+  })));
+  assert.deepEqual(first.links, [
+    ['OSF', 'https://osf.io/r346m', 'noopener'],
+    ['code and results', 'https://github.com/LTTakahashi/person-normal-study', 'noopener'],
+  ]);
+  assert.deepEqual(second.em, ['JINS']);
+  assert.deepEqual(second.links, [['ARTS', 'https://github.com/WSU-CASAS/ARTS', 'noopener']]);
   await context.close();
 });
 
@@ -48,7 +52,7 @@ test('all selected publications render in order', async () => {
   const { page, context } = await openPage(browser, srv.url + '/');
   const titles = await page.$$eval('#publications .pubs h3', (hs) => hs.map((h) => h.textContent.trim()));
   assert.equal(titles.length, y.length);
-  assert.equal(titles.length, 4);
+  assert.equal(titles.length, 5);
   assert.equal(titles[0], 'Automated scoring of verbal recall in smartwatch-based ecological momentary assessment: development and independent validation');
   await context.close();
 });
@@ -56,12 +60,12 @@ test('all selected publications render in order', async () => {
 test('kickers, self-name bold, links', async () => {
   const { page, context } = await openPage(browser, srv.url + '/');
   const kickers = await page.$$eval('#publications .pubs .kicker', (ks) => ks.map((k) => k.textContent.trim()));
-  assert.deepEqual(kickers, ['Journal · Under review', 'Conference abstract · Poster', 'Conference abstract', 'Software']);
+  assert.deepEqual(kickers, ['Journal · Under review', 'Conference abstract · Poster', 'Conference abstract', 'Pre-registered study · Not peer reviewed', 'Software']);
   const strong = await page.$$eval('#publications .pubs .authors strong', (ss) => ss.map((s) => s.textContent.trim()));
-  // Software entries carry no author line (spec §7.5), so three bolded names.
-  assert.deepEqual(strong, ['L. Takahashi', 'L. Takahashi', 'L. Takahashi Dos Reis']);
+  // Software entries carry no author line (spec §7.5), so four bolded names.
+  assert.deepEqual(strong, ['L. Takahashi', 'L. Takahashi', 'L. Takahashi Dos Reis', 'L. Takahashi']);
   const hrefs = await page.$$eval('#publications .pubs a', (as) => as.map((a) => a.getAttribute('href')));
-  for (const h of ['https://doi.org/10.4017/gt.2026.25.2.1421.3', 'https://doi.org/10.4017/gt.2026.25.2.1527.3', 'https://github.com/WSU-CASAS/ARTS']) {
+  for (const h of ['https://doi.org/10.4017/gt.2026.25.2.1421.3', 'https://doi.org/10.4017/gt.2026.25.2.1527.3', 'https://github.com/WSU-CASAS/ARTS', 'https://osf.io/r346m', 'https://github.com/LTTakahashi/person-normal-study']) {
     assert.ok(hrefs.includes(h), `missing ${h}`);
   }
   const venue = await page.$eval('#publications .pubs li .venue', (v) => v.textContent.trim());

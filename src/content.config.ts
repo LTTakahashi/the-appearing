@@ -54,7 +54,7 @@ const blocks = (image: ImageFunction) =>
       items: z.array(z.object({ value: z.string().min(1), label: z.string().min(1), muted: z.boolean().optional() })).min(2).max(4),
     }),
     z.object({ type: z.literal('figure'), image: image(), alt: z.string().min(1), caption: z.string().min(1) }),
-    z.object({ type: z.literal('interactive'), name: z.enum(['practice-band']) }),
+    z.object({ type: z.literal('interactive'), name: z.enum(['practice-band', 'baseline-shelf-life']) }),
   ]);
 
 const projectFields = (image: ImageFunction) =>
@@ -68,7 +68,7 @@ const projectFields = (image: ImageFunction) =>
         status: z.string().min(1),
         feature: z.boolean(),
         page: z.boolean().default(false),
-        figure: z.preprocess(unsetIfEmpty, z.enum(['arts', 'praxis', 'homes', 'multiview']).optional()),
+        figure: z.preprocess(unsetIfEmpty, z.enum(['arts', 'praxis', 'homes', 'multiview', 'baseline']).optional()),
         figureCaption: optionalText(),
         authors: z.array(z.string().min(1)).optional(),
         self: optionalText(),
@@ -117,7 +117,7 @@ const news = defineCollection({
 });
 
 const publicationFields = z.object({
-      type: z.enum(['journal', 'abstract', 'software']),
+      type: z.enum(['journal', 'abstract', 'preregistration', 'software']),
       status: optionalText(),
       title: z.string().min(1),
       authors: z.array(z.string().min(1)).default([]),

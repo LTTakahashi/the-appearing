@@ -9,11 +9,11 @@ let browser;
 before(async () => { srv = await startServer(); browser = await launch(); });
 after(async () => { await browser.close(); await srv.close(); });
 
-const SLUGS = ['arts', 'practice-as-signal', 'smart-homes', 'medication-adherence', 'multi-view', 'sql-component-match'];
+const SLUGS = ['arts', 'practice-as-signal', 'baseline-expiry', 'smart-homes', 'medication-adherence', 'multi-view', 'sql-component-match'];
 
-test('homepage text identical to phase 1', async () => {
+test('homepage text matches the approved content', async () => {
   const { page, context } = await openPage(browser, srv.url + '/');
-  assert.deepEqual(await homeSnapshot(page), require('./fixtures/phase1-home.json'));
+  assert.deepEqual(await homeSnapshot(page), require('./fixtures/home.json'));
   await context.close();
 });
 
@@ -22,8 +22,8 @@ test('content lives one file per entry', () => {
     assert.ok(fs.existsSync(path.join(ROOT, `src/content/projects/${s}/index.md`)), `missing project ${s}`);
   }
   const md = (dir) => fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.md'));
-  assert.equal(md('src/content/news').length, 5);
-  assert.equal(md('src/content/publications').length, 4);
+  assert.equal(md('src/content/news').length, 6);
+  assert.equal(md('src/content/publications').length, 5);
   assert.ok(fs.existsSync(path.join(ROOT, 'src/content/site/profile.yaml')));
   for (const old of ['projects.yaml', 'news.yaml', 'publications.yaml']) {
     assert.ok(!fs.existsSync(path.join(ROOT, 'src/data', old)), `src/data/${old} should be gone`);

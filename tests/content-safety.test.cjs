@@ -86,12 +86,12 @@ test('a draft page project gets no route and is skipped by next-project links', 
     fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/^---\n/, '---\ndraft: true\n'));
   }, (dist) => ({
     hasPage: fs.existsSync(path.join(dist, 'research/smart-homes/index.html')),
-    practice: fs.readFileSync(path.join(dist, 'research/practice-as-signal/index.html'), 'utf8'),
+    before: fs.readFileSync(path.join(dist, 'research/baseline-expiry/index.html'), 'utf8'),
     home: fs.readFileSync(path.join(dist, 'index.html'), 'utf8'),
   }));
   assert.equal(r.status, 0, r.out.slice(-600));
   assert.equal(r.hasPage, false);
-  assert.match(r.practice, /class="next-project"[^>]*href="\/research\/multi-view\/"|href="\/research\/multi-view\/"[^>]*class="next-project"/);
+  assert.match(r.before, /class="next-project"[^>]*href="\/research\/multi-view\/"|href="\/research\/multi-view\/"[^>]*class="next-project"/);
   assert.doesNotMatch(r.home, /Room-aware tracking in smart homes/);
 });
 

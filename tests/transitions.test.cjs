@@ -22,7 +22,7 @@ test('vtName yields valid CSS identifiers', async () => {
 test('feature cards are whole-card links; inner links stay independent', async () => {
   const { page, context } = await openPage(browser, srv.url + '/');
   const hrefs = await page.$$eval('#research article.project-card h3 a', (as) => as.map((a) => a.getAttribute('href')));
-  assert.deepEqual(hrefs, ['/research/arts/', '/research/practice-as-signal/', '/research/smart-homes/']);
+  assert.deepEqual(hrefs, ['/research/arts/', '/research/practice-as-signal/', '/research/baseline-expiry/', '/research/smart-homes/']);
   // The Code link sits above the card overlay.
   const onTop = await page.$eval('#research article.project-card a[href="https://github.com/WSU-CASAS/ARTS"]', (a) => {
     a.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -79,8 +79,8 @@ test('the rail highlights the section in view', async () => {
   await context.close();
 });
 
-test('homepage text is still identical to phase 1', async () => {
+test('whole-card links leave the homepage text unchanged', async () => {
   const { page, context } = await openPage(browser, srv.url + '/');
-  assert.deepEqual(await homeSnapshot(page), require('./fixtures/phase1-home.json'));
+  assert.deepEqual(await homeSnapshot(page), require('./fixtures/home.json'));
   await context.close();
 });

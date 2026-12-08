@@ -41,10 +41,14 @@ const publications = await published('publications');
 <style>
   .research { padding-top: 56px; padding-bottom: 80px; scroll-margin-top: 16px; }
   .section-title { margin-bottom: 36px; }
+  /* Featured projects: two columns (a 2 × 2 grid for four), one column on phones. */
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-    gap: 40px 32px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px 40px;
+  }
+  @media (min-width: 720px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   .rows {
     margin-top: 56px;

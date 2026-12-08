@@ -1,6 +1,6 @@
 ---
 title: SQL Component Match
-order: 6
+order: 7
 feature: false
 summary: >-
   An AST-based metric that judges whether generated SQL means the same as the reference: 95%

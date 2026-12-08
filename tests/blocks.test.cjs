@@ -32,7 +32,7 @@ test('smart-homes stats and timeline', async () => {
 
 test('practice-as-signal stats', async () => {
   const { page, context } = await openPage(browser, `${srv.url}/research/practice-as-signal/`);
-  assert.deepEqual(await texts(page, '.block-stats .stat-value'), ['93–97%', '42.7%', '+4.28']);
+  assert.deepEqual(await texts(page, '.block-stats .stat-value'), ['96.3%', '96.0%', '46.4%', '4.28']);
   await context.close();
 });
 

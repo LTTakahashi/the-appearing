@@ -1,12 +1,14 @@
 ---
 import PracticeBand from '../../interactive/PracticeBand.astro';
+import BaselineShelfLife from '../../interactive/BaselineShelfLife.astro';
 
 interface Props {
-  name: 'practice-band';
+  name: 'practice-band' | 'baseline-shelf-life';
 }
 
 const { name } = Astro.props;
 ---
 <section class="block-interactive">
   {name === 'practice-band' && <PracticeBand />}
+  {name === 'baseline-shelf-life' && <BaselineShelfLife />}
 </section>
